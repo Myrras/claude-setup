@@ -9,7 +9,7 @@ Follow `ORCHESTRATOR.md` (slices, worktrees, model/effort table, subagent types,
 
 ## 1. Interpret
 
-State the goal and the done-criterion in 1-2 lines. Read only enough code to cut the work. Delegate bigger investigations, as `ORCHESTRATOR.md` says.
+State the goal and the done-criterion in 1-2 lines. Read only enough code to cut the work. Delegate bigger investigations, and the slicing itself to a `Plan` agent when the main session runs a smaller model than the work needs, as `ORCHESTRATOR.md` says.
 
 ## 2. Plan
 
@@ -18,8 +18,8 @@ One table, one row per vertical slice: one working, testable behaviour through e
 | # | Task | Files owned | Agent | Model/effort | Wave | Depends on | Verify | Status |
 |---|------|-------------|-------|--------------|------|------------|--------|--------|
 
-- Agent: `orchestrator-mode:worker`, `orchestrator-mode:worker-lean`, `Explore` or `general-purpose`.
-- Model/effort: from the `ORCHESTRATOR.md` table.
+- Agent: `orchestrator-mode:worker`, `orchestrator-mode:worker-lean`, `Explore`, `orchestrator-mode:researcher` or `general-purpose`.
+- Model/effort: from the `ORCHESTRATOR.md` table. Always name the model (`fable` for hard slices), never "inherit".
 - Status: planned / running / done / failed. Keep it current in every progress report.
 - No two tasks own the same file. Fix shared contracts first.
 

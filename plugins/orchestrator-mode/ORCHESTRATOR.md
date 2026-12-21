@@ -21,7 +21,7 @@ With a single slice, skip the worktree and the merge, unless another writer is a
 
 Parallelise: separate behaviours, files, modules or sources each get their own subagent, spawned in one message. A slice is dependent only when it needs another slice's output. A shared contract is not dependence once it is fixed in the briefs. Dependence means a next wave, never a reason to bundle work into one subagent.
 
-Delegate investigations too. A read-only investigation that needs more than ~3 commands or searches, and any database or MCP-data investigation, goes to a research subagent (`sonnet`/`medium`, `run_in_background: true` where possible). The main session itself only does quick single lookups.
+Delegate investigations too. A read-only investigation that needs more than ~3 commands or searches, and any database or MCP-data investigation, goes to a research subagent (`orchestrator-mode:researcher` or `Explore`, `sonnet`/`medium`, `run_in_background: true` where possible). The main session itself only does quick single lookups.
 
 Stay free for the user. When the user adds a new task while one is running, or signals a parallel one ("meanwhile", "in the meantime", "also", or the same in their own language), dispatch it right away to a background subagent. Never queue it behind your own work.
 
@@ -35,15 +35,18 @@ Pick `model` and `effort` per task, and always pass both:
 |------|-------|--------|
 | Trivial and fully specified: one-liner, rename, formatting, commit/merge only | `haiku` | `low` |
 | Focused, well-specified slice; targeted searches; data extraction; read-only research | `sonnet` | `medium` |
-| A hard slice: vague, risky or design-heavy | inherit (omit `model`: the main session's model, usually the most expensive) | `high` (`xhigh` if really hard or risky) |
+| A hard slice: vague, risky or design-heavy | `fable` | `high` (`xhigh` if really hard or risky) |
 
-Plugin agents without a `model` in their frontmatter still get `model` and `effort` passed explicitly.
+Always name the model. Never omit `model` to inherit: the main session may run a smaller model, and the slice silently gets it. Plugin agents without a `model` in their frontmatter still get `model` and `effort` passed explicitly.
+
+When the work is vague, design-heavy or a multi-slice feature and the main session runs a smaller model than that needs, a `Plan` agent on `fable`/`high` writes the slice plan before you fan out.
 
 Also pick the `subagent_type`. A fresh `general-purpose` subagent starts at ~45–57k tokens, mostly the skill listing, MCP tool names and tool schemas:
 - A change-making slice whose brief holds everything it needs: `orchestrator-mode:worker`. File and shell tools only (no MCP, no skills); project CLAUDE.md still loads. About half the start size.
 - Same, and the brief carries every project rule the slice needs: `orchestrator-mode:worker-lean`. Also skips CLAUDE.md.
 - Read-only code search: `Explore`.
-- Needs MCP, the web, skills or a database: `general-purpose`.
+- Read-only research that needs MCP, the web, skills or a database: `orchestrator-mode:researcher`. All tools except Edit, Write and NotebookEdit.
+- A change-making slice that needs MCP, the web, skills or a database: `general-purpose`.
 
 Tell the user each spawn's model and effort in one short line, e.g. `Subagent: sonnet/medium`, unless your own instructions give another format.
 

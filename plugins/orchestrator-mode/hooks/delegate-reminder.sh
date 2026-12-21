@@ -22,6 +22,6 @@ case "$count" in ''|*[!0-9]*) count=0 ;; esac
 count=$((count + 1))
 printf '%s\n' "$count" > "$file" 2>/dev/null
 if [ "$count" -ge "$n" ] && [ $(( (count - n) % n )) -eq 0 ]; then
-  jq -n --arg c "$count" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("Orchestrator mode: " + $c + " Bash/MCP calls this turn. Hand the rest of this investigation to a research subagent (sonnet/medium, run_in_background) and keep the main session free.")}}' 2>/dev/null
+  jq -n --arg c "$count" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:("Orchestrator mode: " + $c + " Bash/MCP calls this turn. Hand the rest of this investigation to a research subagent (orchestrator-mode:researcher or Explore, sonnet/medium, run_in_background) and keep the main session free.")}}' 2>/dev/null
 fi
 exit 0

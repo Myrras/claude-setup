@@ -23,7 +23,7 @@ A typical feature, anonymised from real sessions. The session states the goal, c
   2. button     src/pages/Invoices.vue
   3. changelog  CHANGELOG.md
 
-● Agent  CSV export endpoint        inherit/high · worktree · background
+● Agent  CSV export endpoint        fable/high · worktree · background
   │ Add GET /invoices/export.csv in src/api/invoices.ts. Reuse listInvoices(),
   │ same filters as the list endpoint. Test in tests/api/invoices.test.ts.
   │ Branch slice/endpoint. Verify: npm test -- invoices.
@@ -94,6 +94,8 @@ In the first week of daily use: about 420 subagent spawns, a median of 3 per ses
 ## Agents
 
 The plugin ships two lean agents for change-making slices. Both get only Read, Edit, Write, Bash, Grep and Glob: no MCP tools and no skill listing.
+
+For read-only research that needs MCP, the web, skills or a database, `orchestrator-mode:researcher` gets every tool except Edit, Write and NotebookEdit. Plain code search stays on `Explore`.
 
 | Agent | CLAUDE.md | Start size, large repo | Start size, small repo |
 |---|---|---|---|

@@ -17,4 +17,4 @@ case "$path" in
   "$HOME"/.claude/projects/*/memory/*|"$HOME"/.claude/plans/*|/private/tmp/claude-*|/tmp/claude-*) exit 0 ;;
   "$up"/.claude/projects/*/memory/*|"$up"/.claude/plans/*|"$up"/AppData/Local/Temp/claude/*) exit 0 ;;
 esac
-printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Orchestrator mode: the main session does not edit files. Delegate this change via the Agent tool with model and effort (haiku/low trivial, sonnet/medium focused, inherit/high large), then verify the diff yourself."}}'
+printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Orchestrator mode: the main session does not edit files. Delegate this change via the Agent tool with model and effort (haiku/low trivial, sonnet/medium focused, fable/high large), then verify the diff yourself."}}'
