@@ -19,12 +19,31 @@ check "notebook denied" deny '{"tool_name":"NotebookEdit","tool_input":{"noteboo
 check "garbage fails closed" deny 'garbage'
 check "off switch passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' CLAUDE_ALLOW_DIRECT_EDITS=1
 
+lines() { awk -v n="$1" 'BEGIN { for (i = 1; i <= n; i++) printf "%sx", (i > 1 ? "\\n" : "") }'; } # n lines, JSON-escaped
+edit() { # old, new, [extra tool_input fields]
+  printf '{"tool_name":"Edit","tool_input":{"file_path":"/repo/a","old_string":"%s","new_string":"%s"%s}}' "$1" "$2" "$3"
+}
+check "10-line edit passes" none "$(edit "$(lines 10)" "$(lines 10)")"
+check "trailing newline at 10 lines passes" none "$(edit "$(lines 10)\n" "$(lines 10)\n")"
+check "11-line new_string denied" deny "$(edit a "$(lines 11)")"
+check "11-line old_string denied" deny "$(edit "$(lines 11)" a)"
+check "replace_all denied" deny "$(edit a b ',"replace_all":true')"
+check "small write denied" deny '{"tool_name":"Write","tool_input":{"file_path":"/repo/a","content":"x"}}'
+check "small multiedit denied" deny '{"tool_name":"MultiEdit","tool_input":{"file_path":"/repo/a","edits":[{"old_string":"a","new_string":"b"}]}}'
+check "empty input denied" deny ''
+
 w='USERPROFILE=C:\Users\x'
 check "win memory passes" none '{"tool_input":{"file_path":"C:\\Users\\x\\.claude\\projects\\p\\memory\\a.md"}}' "$w"
 check "win plan passes" none '{"tool_input":{"file_path":"C:\\Users\\x\\.claude\\plans\\a.md"}}' "$w"
 check "win scratchpad passes" none '{"tool_input":{"file_path":"C:\\Users\\x\\AppData\\Local\\Temp\\claude\\p\\s\\scratchpad\\a.txt"}}' "$w"
 check "win project edit denied" deny '{"tool_input":{"file_path":"C:\\Users\\x\\proj\\src\\a.ts"}}' "$w"
 check "trailing CR in path passes" none '{"tool_input":{"file_path":"C:\\Users\\x\\.claude\\plans\\a.md\r"}}' "$w"
+
+# Windows jq ends lines with \r\n: fake it with a jq wrapper first on PATH
+crlf=$(mktemp -d)
+printf '#!/bin/sh\n"%s" "$@" | awk '\''{ printf "%%s\\r\\n", $0 }'\''\n' "$(command -v jq)" > "$crlf/jq"; chmod +x "$crlf/jq"
+check "small edit passes with CRLF jq" none "$(edit a b)" "PATH=$crlf:$PATH"
+rm -rf "$crlf"
 
 # jq hidden: PATH holds only a copy of cat
 sh_bin=$(command -v sh); nojq=$(mktemp -d); trap 'rm -rf "$nojq"' EXIT
