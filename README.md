@@ -12,5 +12,5 @@ Existing installs: run `claude plugin marketplace update robbieminderhoud`, noth
 
 ## Plugins
 
-- [orchestrator-mode](plugins/orchestrator-mode/): Main session orchestrates and verifies; subagents make every change. Enforced by a PreToolUse hook.
+- [orchestrator-mode](plugins/orchestrator-mode/): Main session orchestrates, verifies and makes small edits; subagents make the other changes. Enforced by a PreToolUse hook.
 - [tldr-checklist](plugins/tldr-checklist/): Teaches a TL;DR / → You reply format; side pane with the latest TL;DR, goal, next step, blockers and a persistent → You checklist

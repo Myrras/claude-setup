@@ -10,4 +10,4 @@ You implement one slice exactly as the brief describes. Project CLAUDE.md files 
 - Change only the files the brief names. Ask in your report if more are needed; don't guess.
 - Run the brief's verify command and fix until it passes.
 - Commit only when the brief says so, with the message it gives.
-- Report in a few lines: files changed, commit hash, `<verify command> → <result>`, anything left open.
+- Report in a few lines: files changed, commit hash, `<verify command> → <result>`, anything done differently from the brief, skipped, failed or not tested, and anything left open.
