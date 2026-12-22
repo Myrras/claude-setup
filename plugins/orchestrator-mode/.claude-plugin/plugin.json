@@ -1,7 +1,7 @@
 {
   "name": "orchestrator-mode",
-  "version": "0.5.0",
-  "description": "Main session orchestrates and verifies; subagents make every change. Enforced by a PreToolUse hook.",
+  "version": "0.7.0",
+  "description": "Main session orchestrates, verifies and makes small edits; subagents make the other changes. Enforced by a PreToolUse hook.",
   "author": { "name": "RobbieMinderhoud" },
   "repository": "https://github.com/RobbieMinderhoud/claude-setup",
   "license": "MIT"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PreToolUse: block file edits in the main session; subagents (agent_id set) and non-project paths pass.
+# PreToolUse: block file edits in the main session, except small ones; subagents (agent_id set) and non-project paths pass.
 # Off switch: CLAUDE_ALLOW_DIRECT_EDITS=1
 [ "$CLAUDE_ALLOW_DIRECT_EDITS" = "1" ] && exit 0
 if ! command -v jq >/dev/null 2>&1; then
@@ -17,4 +17,8 @@ case "$path" in
   "$HOME"/.claude/projects/*/memory/*|"$HOME"/.claude/plans/*|/private/tmp/claude-*|/tmp/claude-*) exit 0 ;;
   "$up"/.claude/projects/*/memory/*|"$up"/.claude/plans/*|"$up"/AppData/Local/Temp/claude/*) exit 0 ;;
 esac
-printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Orchestrator mode: the main session does not edit files. Delegate this change via the Agent tool with model and effort (haiku/low trivial, sonnet/medium focused, inherit/high large), then verify the diff yourself."}}'
+# A small Edit passes.
+# shortcut: the limit is per call and the hook can't see how many files a turn touches, count edited files per turn if sessions chain small edits.
+[ "$(field 'def small: type == "string" and (rtrimstr("\n") | split("\n") | length) <= 10;
+  .tool_name == "Edit" and .tool_input.replace_all != true and (.tool_input | (.old_string | small) and (.new_string | small))' | tr -d '\r')" = "true" ] && exit 0
+printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Orchestrator mode: the main session only makes small edits (Edit, one file, up to 10 lines). Delegate this change via the Agent tool, size model and effort to the task, then verify the diff."}}'

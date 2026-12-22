@@ -3,6 +3,7 @@ hook="$(cd "$(dirname "$0")" && pwd)/../hooks/delegate-reminder.sh"
 export ORCHESTRATOR_STATE_DIR=$(mktemp -d)
 trap 'rm -rf "$ORCHESTRATOR_STATE_DIR"' EXIT
 fail=0
+unset ORCHESTRATOR_DELEGATE_AFTER
 
 run() { printf '%s' "$1" | sh "$hook"; }
 ev() { # event, session, [extra json fields]
@@ -22,39 +23,45 @@ check() { # name, expect(none|remind), input
 
 bash_call() { ev PostToolUse "$1" ',"tool_name":"Bash"'; }
 
-check "call 1 silent" none "$(bash_call s1)"
-check "call 2 silent" none "$(bash_call s1)"
-check "call 3 silent" none "$(bash_call s1)"
-check "call 4 reminds" remind "$(bash_call s1)"
-for i in 5 6 7; do check "call $i silent" none "$(bash_call s1)"; done
-check "call 8 reminds" remind "$(bash_call s1)"
+silent() { # label, count, call function, session
+  i=1
+  while [ $i -le $2 ]; do check "$1 $i silent" none "$($3 $4)"; i=$((i + 1)); done
+}
 
-out=$(run "$(bash_call s1)"; run "$(bash_call s1)"; run "$(bash_call s1)"; run "$(bash_call s1)")
-if printf '%s' "$out" | jq -e '.hookSpecificOutput.additionalContext | test("^Orchestrator mode: 12 ")' >/dev/null 2>&1
-then echo "ok   call 12 reminds with count"; else echo "FAIL call 12 reminds with count"; fail=1; fi
+silent "call" 7 bash_call s1
+check "call 8 reminds" remind "$(bash_call s1)"
+silent "call after 8 +" 7 bash_call s1
+out=$(run "$(bash_call s1)")
+if printf '%s' "$out" | jq -e '.hookSpecificOutput.additionalContext | test("^Orchestrator mode: 16 ")' >/dev/null 2>&1
+then echo "ok   call 16 reminds with count"; else echo "FAIL call 16 reminds with count"; fail=1; fi
 
 mcp() { ev PostToolUse "$1" ',"tool_name":"mcp__gitlab__get-issue"'; }
-for i in 1 2 3; do check "mcp call $i silent" none "$(mcp m1)"; done
-check "mcp call 4 reminds" remind "$(mcp m1)"
+silent "mcp call" 7 mcp m1
+check "mcp call 8 reminds" remind "$(mcp m1)"
 
 sub() { ev PostToolUse "$1" ',"agent_id":"abc","tool_name":"Bash"'; }
-for i in 1 2 3 4 5 6 7 8; do check "subagent call $i silent" none "$(sub a1)"; done
-for i in 1 2 3; do check "main after subagent call $i silent" none "$(bash_call a1)"; done
-check "main call 4 reminds" remind "$(bash_call a1)"
+silent "subagent call" 8 sub a1
+silent "main after subagent call" 7 bash_call a1
+check "main call 8 reminds" remind "$(bash_call a1)"
 
-for i in 1 2 3; do run "$(bash_call p1)" >/dev/null; done
+silent "before prompt call" 7 bash_call p1
 check "UserPromptSubmit silent" none "$(ev UserPromptSubmit p1)"
-for i in 1 2 3; do check "after prompt reset call $i silent" none "$(bash_call p1)"; done
+silent "after prompt reset call" 7 bash_call p1
 
-for i in 1 2 3; do run "$(bash_call t1)" >/dev/null; done
+silent "before stop call" 7 bash_call t1
 check "Stop silent" none "$(ev Stop t1)"
-for i in 1 2 3; do check "after stop reset call $i silent" none "$(bash_call t1)"; done
+silent "after stop reset call" 7 bash_call t1
+
+export ORCHESTRATOR_DELEGATE_AFTER=2
+check "override call 1 silent" none "$(bash_call o1)"
+check "override call 2 reminds" remind "$(bash_call o1)"
+unset ORCHESTRATOR_DELEGATE_AFTER
 
 check "garbage input silent" none 'garbage'
 check "empty input silent" none ''
 check "no session_id silent" none '{"hook_event_name":"PostToolUse","tool_name":"Bash"}'
 
-for i in 1 2 3; do run "$(bash_call x1)" >/dev/null; done
+for i in 1 2 3 4 5 6 7; do run "$(bash_call x1)" >/dev/null; done
 check "separate session counts separately" none "$(bash_call x2)"
 check "first session still reminds" remind "$(bash_call x1)"
 
