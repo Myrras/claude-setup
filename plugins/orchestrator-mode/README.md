@@ -18,7 +18,7 @@ Needs Claude Code 2.1.292 or later (older versions can't pass `effort`, so every
 
 Everything else is instruction, not enforcement. To turn it off, disable the plugin.
 
-Upgrading to 0.8.0: edits in the main session are no longer blocked, and the reminders to delegate or split are gone. `CLAUDE_ALLOW_DIRECT_EDITS` and `ORCHESTRATOR_DELEGATE_AFTER` have no effect any more.
+Upgrading to 0.8.0: edits in the main session are no longer blocked, and the reminders to delegate or split are gone. `CLAUDE_ALLOW_DIRECT_EDITS` and `ORCHESTRATOR_DELEGATE_AFTER` have no effect any more. Leaving out `model` to inherit the main session's is refused for the four agents above: name the model instead.
 
 ## Why not "always delegate"
 
