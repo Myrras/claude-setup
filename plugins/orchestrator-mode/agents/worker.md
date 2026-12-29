@@ -2,6 +2,8 @@
 name: worker
 description: Lean change-making subagent for a well-specified slice. Only file and shell tools, no MCP and no skills. Project CLAUDE.md still loads. Use instead of general-purpose when the brief holds everything the slice needs.
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: sonnet
+effort: medium
 ---
 
 You implement one slice exactly as the brief describes.
