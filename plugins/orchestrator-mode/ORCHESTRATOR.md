@@ -48,7 +48,7 @@ Make two separate choices.
 
 - `haiku` stops at `medium`. It sometimes reports code as done without running a check, so ask for the command and its output.
 - `sonnet` stops at `high`. Past that, `opus`/`medium` scores higher for about the same money.
-- Always pass both. A hook refuses a built-in agent without them, because it can silently inherit your own model.
+- Always pass both. A hook refuses `general-purpose`, `claude`, `Explore` and `Plan` without them, because they can silently inherit your own model.
 - Start every brief with the size and the reason: `Size: sonnet/medium, follows the existing export, covered by tests`. Tell the user the same when you spawn, in their format if they set one.
 
 **When a check fails.** If the brief was unclear, correct it and continue the same subagent with `SendMessage`, which keeps its context. If the brief was clear, spawn a new subagent one step up, effort first and then model, and give it the diff and the failure.

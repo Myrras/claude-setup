@@ -40,6 +40,8 @@ has "odd lines, symlinked path" "main claude-opus-5-6 low 1 0 0 0"
 # The files are new, the messages are from before the period
 msg f claude-opus-5-6 2020-01-01T10:00:00.000Z 1000000 0 > "$dir/old.jsonl"
 if sh "$script" 7 "$dir/old.jsonl" | grep -q opus; then echo "FAIL old messages in a new file are left out"; fail=1; else echo "ok   old messages in a new file are left out"; fi
+mkdir "$dir/empty"
+if sh "$script" 7 "$dir/empty" 2>&1 | grep -q "^no messages"; then echo "ok   empty folder is reported"; else echo "FAIL empty folder is reported"; fail=1; fi
 sh "$script" x >/dev/null 2>&1
 if [ $? -eq 1 ]; then echo "ok   bad days refused"; else echo "FAIL bad days refused"; fail=1; fi
 

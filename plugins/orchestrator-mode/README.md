@@ -59,7 +59,7 @@ Measured on the first request of each subagent, Haiku, one run each. With `worke
 sh ~/.claude/plugins/cache/robbieminderhoud/orchestrator-mode/<version>/scripts/subagent-stats.sh [days, default 7] [path, default ~/.claude/projects]
 ```
 
-Shows runs, output tokens and cost at list price per model and effort, for main sessions and subagents. A session that switched model or effort counts in each row. It reads the transcripts Claude Code already keeps, so it also covers sessions from before the install. To compare two ways of working, run the same tasks both ways in separate folders and point `path` at each.
+Shows runs, output tokens and cost at list price per model and effort, for main sessions and subagents. A session that switched model or effort counts in each row. It reads the transcripts Claude Code already keeps, so it also covers sessions from before the install. To compare two ways of working, run the same tasks both ways in separate folders and point `path` at the transcript folder of each: `~/.claude/projects/<folder path with dashes>`. Totals are exact; a resumed session can count as one run or two.
 
 ## Customising
 
