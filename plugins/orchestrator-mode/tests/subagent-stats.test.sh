@@ -13,14 +13,27 @@ msg() { # id, model, timestamp, input tokens, output tokens
 msg a claude-sonnet-5-6 2026-12-01T10:00:00.000Z 1000000 100000 > "$dir/p/s/subagents/agent-2.jsonl"
 # Haiku above 100k prompt tokens costs 5x: 200k in = $0.10
 msg c claude-haiku-5-5 2026-12-01T10:00:00.000Z 200000 0 > "$dir/p/s.jsonl"
-msg d claude-new-9 2026-12-01T10:00:00.000Z 1 7 > "$dir/p/t.jsonl"
+# Fast mode costs 2x: 1M in = $8
+msg g claude-opus-5-5 2026-12-01T10:00:00.000Z 1000000 0 | sed 's/"usage":{/&"speed":"fast",/' > "$dir/p/u.jsonl"
+# A session that switches model halfway: each model keeps its own cost
+{ msg d claude-new-9 2026-12-01T10:00:00.000Z 1 7; msg e claude-opus-5-6 2026-12-01T10:00:00.000Z 1000000 0; } > "$dir/p/t.jsonl"
 
-out=$(sh "$script" 7 "$dir" | tr -s ' ' | sed 's/ $//')
-has() { if printf '%s\n' "$out" | grep -qxF -- "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
+out=$(sh "$script" 36500 "$dir" | tr -s ' ' | sed 's/ $//')
+has() { if printf '%s\n' "$out" | grep -qxF -- "$2"; then echo "ok   $1"; else echo "FAIL $1"; printf '%s\n' "$out"; fail=1; fi; }
 has "dedupes messages, prices and times a subagent" "sub claude-sonnet-5-6 low 1 100000 3 3 2"
 has "haiku long-prompt price" "main claude-haiku-5-5 low 1 0 0.1 0.1 -"
 has "unknown model is marked" "main claude-new-9 low 1 7 >0 >0 -"
-[ $fail -eq 0 ] || printf '%s\n' "$out"
+has "fast mode price" "main claude-opus-5-5 low 1 0 8 8 -"
+has "switched model gets its own row" "main claude-opus-5-6 low 1 0 4 4 -"
+# Two runs of $4 and $12, found through a relative path
+mkdir -p "$dir/two/subagents"
+msg h claude-opus-5-6 2026-12-01T10:00:00.000Z 1000000 0 > "$dir/two/subagents/1.jsonl"
+msg i claude-opus-5-6 2026-12-01T10:00:00.000Z 3000000 0 > "$dir/two/subagents/2.jsonl"
+out=$(cd "$dir/two" && sh "$script" 36500 subagents | tr -s ' ' | sed 's/ $//')
+has "even count median, relative subagents path" "sub claude-opus-5-6 low 2 0 8 16 0"
+# The files are new, the messages are from before the period
+msg f claude-opus-5-6 2020-01-01T10:00:00.000Z 1000000 0 > "$dir/old.jsonl"
+if sh "$script" 7 "$dir/old.jsonl" | grep -q opus; then echo "FAIL old messages in a new file are left out"; fail=1; else echo "ok   old messages in a new file are left out"; fi
 sh "$script" x >/dev/null 2>&1
 if [ $? -eq 1 ]; then echo "ok   bad days refused"; else echo "FAIL bad days refused"; fail=1; fi
 

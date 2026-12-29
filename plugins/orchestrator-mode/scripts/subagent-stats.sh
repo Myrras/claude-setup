@@ -11,8 +11,8 @@ root="${2:-$HOME/.claude/projects}"
 find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
   fromjson? | select(type == "object" and .type == "assistant" and .message.usage != null and .message.model != "<synthetic>")
   | {id: .message.id, file: input_filename, ts: .timestamp, model: .message.model, effort: (.effort // "?"), u: .message.usage}
-' {} + | jq -rs '
-  def median: sort | if length == 0 then 0 else .[length / 2 | floor] end;
+' {} + | jq -rs --arg days "$days" '
+  def median: sort | (.[(length - 1) / 2 | floor] + .[length / 2 | floor]) / 2;
   def secs: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601;
   def r2: . * 100 | round / 100;
   # $/1M: input, output, cache read
@@ -21,13 +21,16 @@ find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
   | def cost: .u as $u | $prices[.model] as $p | if $p == null then null else
       ($u.cache_creation.ephemeral_1h_input_tokens // 0) as $h
       | (($u.cache_creation_input_tokens // 0) - $h) as $m
-      | (if .model == "claude-haiku-5-5" and ($u.input_tokens + $h + $m + ($u.cache_read_input_tokens // 0)) > 100000 then 5 else 1 end) as $tier
+      | (if .model == "claude-haiku-5-5" and ($u.input_tokens + $h + $m + ($u.cache_read_input_tokens // 0)) > 100000 then 5 elif $u.speed == "fast" then 2 else 1 end) as $tier
       | ($u.input_tokens * $p[0] + $m * $p[0] * 1.25 + $h * $p[0] * 2 + ($u.cache_read_input_tokens // 0) * $p[2] + $u.output_tokens * $p[1]) * $tier / 1000000 end;
+  # The file filter goes by last change, so a long session still holds messages from before the period.
+  map(select((.ts | secs) >= now - ($days | tonumber) * 86400))
   # One message spans several lines, and resumed sessions copy messages to a new file: count each id once.
-  group_by(.id) | map(max_by(.u.output_tokens) + {file: (min_by(.file).file)})
-  | group_by(.file) | map(
-      {where: (if .[0].file | test("[/\\\\]subagents[/\\\\]") then "sub" else "main" end),
-       model: (group_by(.model) | max_by(length)[0].model), effort: (group_by(.effort) | max_by(length)[0].effort),
+  | group_by(.id) | map(max_by(.u.output_tokens) + {file: (min_by(.file).file)})
+  # A session that switched model or effort counts as one run in each row, so every row holds only its own cost.
+  | group_by([.file, .model, .effort]) | map(
+      {where: (if .[0].file | test("(^|[/\\\\])subagents[/\\\\]") then "sub" else "main" end),
+       model: .[0].model, effort: .[0].effort,
        out: (map(.u.output_tokens) | add), cost: (map(cost // 0) | add), partial: any($prices[.model] == null),
        min: ((map(.ts | secs) | max - min) / 60)})
   | group_by([.where, .model, .effort])
