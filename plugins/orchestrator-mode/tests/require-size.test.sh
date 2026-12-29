@@ -11,6 +11,7 @@ check() { # name, expected text in the deny reason ('' = passes), tool_input
 check "both set passes" "" '{"subagent_type":"Explore","model":"haiku","effort":"low"}'
 check "both missing denied" "model and effort" '{"subagent_type":"general-purpose"}'
 check "no type counts as general-purpose" "model and effort" '{"prompt":"x"}'
+check "empty type counts as general-purpose" "model and effort" '{"subagent_type":""}'
 check "model missing denied" "model" '{"subagent_type":"Plan","effort":"high"}'
 check "effort missing denied" "effort" '{"subagent_type":"Explore","model":"haiku"}'
 check "empty model denied" "model" '{"subagent_type":"Explore","model":"","effort":"low"}'

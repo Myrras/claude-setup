@@ -9,11 +9,13 @@ root="${2:-$HOME/.claude/projects}"
 [ -e "$root" ] || { echo "not found: $root" >&2; exit 1; }
 
 find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
-  fromjson? | select(type == "object" and .type == "assistant" and .message.usage != null and .message.model != "<synthetic>")
+  fromjson? | select(type == "object" and .type == "assistant" and (.timestamp | type) == "string" and .message.usage != null and .message.model != "<synthetic>")
   | {id: .message.id, file: input_filename, ts: .timestamp, model: .message.model, effort: (.effort // "?"), u: .message.usage}
 ' {} + | jq -rs --arg days "$days" '
   def median: sort | (.[(length - 1) / 2 | floor] + .[length / 2 | floor]) / 2;
   def secs: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601;
+  # Gaps over 10 minutes are idle time: a subagent that was continued later.
+  def active: map(.ts | secs) | sort | [.[1:], .[:-1]] | transpose | map(.[0] - .[1] | select(. <= 600)) | add // 0;
   def r2: . * 100 | round / 100;
   # $/1M: input, output, cache read
   {"claude-fable-5-2": [8, 40, 0.2], "claude-opus-5-6": [4, 20, 0.2], "claude-opus-5-5": [4, 20, 0.2],
@@ -32,7 +34,7 @@ find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
       {where: (if .[0].file | test("(^|[/\\\\])subagents[/\\\\]") then "sub" else "main" end),
        model: .[0].model, effort: .[0].effort,
        out: (map(.u.output_tokens) | add), cost: (map(cost // 0) | add), partial: any($prices[.model] == null),
-       min: ((map(.ts | secs) | max - min) / 60)})
+       min: (active / 60)})
   | group_by([.where, .model, .effort])
   | map({where: .[0].where, model: .[0].model, effort: .[0].effort, n: length, out: (map(.out) | median),
          mark: (if any(.partial) then ">" else "" end), med: (map(.cost) | median), total: (map(.cost) | add), min: (map(.min) | median)})
@@ -40,4 +42,4 @@ find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
   | (["where", "model", "effort", "runs", "median_out", "median_$", "total_$", "median_min"],
      (.[] | [.where, .model, .effort, .n, .out, .mark + (.med | r2 | tostring), .mark + (.total | r2 | tostring),
              (if .where == "main" then "-" else (.min | r2) end)])) | @tsv
-' | column -t
+' | if command -v column >/dev/null 2>&1; then column -t; else cat; fi

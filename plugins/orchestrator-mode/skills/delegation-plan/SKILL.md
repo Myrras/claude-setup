@@ -20,8 +20,8 @@ One table, one row per vertical slice: one working, testable behaviour through e
 | # | Task | Files owned | Agent | Model/effort and why | Wave | Depends on | Verify | Status |
 |---|------|-------------|-------|--------------|------|------------|--------|--------|
 
-- Agent: `orchestrator-mode:worker`, `orchestrator-mode:worker-lean`, `Explore`, `orchestrator-mode:researcher` or `general-purpose`.
-- Model/effort and why: size each task as in "Size the task" in `ORCHESTRATOR.md` and give the reason in a few words. Always name both, never "inherit". Work the main session should do itself is a row with agent `main`.
+- Agent: `orchestrator-mode:worker`, `orchestrator-mode:worker-lean`, `Explore`, `orchestrator-mode:researcher`, `general-purpose` or `main`.
+- Model/effort and why: size each task as in "Size the task" in `ORCHESTRATOR.md` and give the reason in a few words. Always name both, never "inherit". Work the main session should do itself is a row with agent `main`: do it in its wave, after spawning the others, and commit it on the integration branch.
 - Status: planned / running / done / failed. Keep it current in every progress report.
 - No two tasks own the same file. Fix shared contracts first.
 
@@ -48,7 +48,7 @@ Spawn every independent task at once, as many in parallel as the plan allows. St
 
 ## Parallel writers
 
-For two or more writers at once:
+For two or more writers at once (the main session counts as one):
 
 - Fix shared contracts (a type, interface, IPC signature, schema) first, in the briefs or in one small spawn, then fan out.
 - Writers never share a working tree. Each gets its own git worktree on its own branch from the same base (`isolation: "worktree"`, the host's worktree tool, or `git worktree add` by the subagent). Read-only tasks need none.

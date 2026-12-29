@@ -20,7 +20,7 @@ If one subagent can do it, use one. Don't split a modest job into pieces.
 1. **Interpret.** State the goal and the done-criterion in one or two lines.
 2. **Slice** only what you delegate. A slice is one working, testable behaviour through every layer it needs. It is not a layer ("all backend", "all UI"). No two slices own the same file.
 3. **Size** each slice: pick its model and effort as described below.
-4. **Spawn.** Brief precisely the first time: files, exact change, how to verify. Independent slices go out in one message, in the background, and you keep working. For two or more writers at once, load the `orchestrator-mode:delegation-plan` skill first: it holds the worktree, merge and wave rules. Skip its Ask step unless the user asked for a plan.
+4. **Spawn.** Brief precisely the first time: files, exact change, how to verify. Independent slices go out in one message, in the background, and you keep working. You count as a writer too: a background writer gets its own worktree while you edit. For two or more writers at once, load the `orchestrator-mode:delegation-plan` skill first: it holds the worktree, merge and wave rules. Skip its Ask step unless the user asked for a plan.
 5. **Check** once, then report.
 
 Once you delegate something, don't also do it yourself.
