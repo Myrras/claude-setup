@@ -51,7 +51,7 @@ Spawn every independent task at once, as many in parallel as the plan allows. St
 For two or more writers at once (the main session counts as one):
 
 - Fix shared contracts (a type, interface, IPC signature, schema) first, in the briefs or in one small spawn, then fan out.
-- Writers never share a working tree. Each gets its own git worktree on its own branch from the same base (`isolation: "worktree"`, the host's worktree tool, or `git worktree add` by the subagent). Read-only tasks need none.
+- Writers never share a working tree. The main session works on the integration branch; every other writer gets its own git worktree on its own branch from the same base (`isolation: "worktree"`, the host's worktree tool, or `git worktree add` by the subagent). Read-only tasks need none.
 - Dependent tasks go in a next wave, once the previous wave is checked.
 - Merge the slice branches into one integration branch yourself and run the tests there.
 - A conflict goes back to the slice that owns the file.

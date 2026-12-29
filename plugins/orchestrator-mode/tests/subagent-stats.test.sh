@@ -31,12 +31,14 @@ msg h claude-opus-5-6 2026-12-01T10:00:00.000Z 1000000 0 > "$dir/two/subagents/1
 msg i claude-opus-5-6 2026-12-01T10:00:00.000Z 3000000 0 > "$dir/two/subagents/2.jsonl"
 out=$(cd "$dir/two" && sh "$script" 36500 subagents | tr -s ' ' | sed 's/ $//')
 has "even count median, relative subagents path" "sub claude-opus-5-6 low 2 0 8 16 0"
-# Works 2 minutes, is continued 5 hours later. The line without a timestamp is skipped.
+# Works 2 minutes, is continued 5 hours later. Lines without a UTC timestamp are skipped, null tokens count as 0. Read through a symlink.
 mkdir -p "$dir/idle/subagents"
 { msg j claude-opus-5-6 2026-12-01T10:00:00.000Z 0 0; msg k claude-opus-5-6 2026-12-01T10:02:00.000Z 0 0
-  msg l claude-opus-5-6 2026-12-01T15:02:00.000Z 0 0; msg m claude-opus-5-6 "" 9 9 | sed 's/"timestamp":"",//'; } > "$dir/idle/subagents/1.jsonl"
-out=$(sh "$script" 36500 "$dir/idle" | tr -s ' ' | sed 's/ $//')
-has "idle time and lines without timestamp left out" "sub claude-opus-5-6 low 1 0 0 0 2"
+  msg l claude-opus-5-6 2026-12-01T15:02:00.000Z 0 0; msg m claude-opus-5-6 "" 9 9 | sed 's/"timestamp":"",//'
+  msg n claude-opus-5-6 2026-12-01T10:00:00+00:00 9 9; msg o claude-opus-5-6 2026-12-01T10:01:00.000Z null null; } > "$dir/idle/subagents/1.jsonl"
+ln -s idle "$dir/link"
+out=$(sh "$script" 36500 "$dir/link" | tr -s ' ' | sed 's/ $//')
+has "idle time and odd lines left out, symlinked path" "sub claude-opus-5-6 low 1 0 0 0 2"
 # The files are new, the messages are from before the period
 msg f claude-opus-5-6 2020-01-01T10:00:00.000Z 1000000 0 > "$dir/old.jsonl"
 if sh "$script" 7 "$dir/old.jsonl" | grep -q opus; then echo "FAIL old messages in a new file are left out"; fail=1; else echo "ok   old messages in a new file are left out"; fi

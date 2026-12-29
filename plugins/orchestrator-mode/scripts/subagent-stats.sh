@@ -8,9 +8,9 @@ case "$days" in ''|*[!0-9]*) echo "usage: $0 [days] [path]" >&2; exit 1 ;; esac
 root="${2:-$HOME/.claude/projects}"
 [ -e "$root" ] || { echo "not found: $root" >&2; exit 1; }
 
-find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
-  fromjson? | select(type == "object" and .type == "assistant" and (.timestamp | type) == "string" and .message.usage != null and .message.model != "<synthetic>")
-  | {id: .message.id, file: input_filename, ts: .timestamp, model: .message.model, effort: (.effort // "?"), u: .message.usage}
+table=$(find -H "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
+  fromjson? | select(type == "object" and .type == "assistant" and (.timestamp | type == "string" and test("^[0-9-]+T[0-9:]+(\\.[0-9]+)?Z$")) and .message.usage != null and .message.model != "<synthetic>")
+  | {id: .message.id, file: input_filename, ts: .timestamp, model: .message.model, effort: (.effort // "?"), u: (.message.usage | .input_tokens //= 0 | .output_tokens //= 0)}
 ' {} + | jq -rs --arg days "$days" '
   def median: sort | (.[(length - 1) / 2 | floor] + .[length / 2 | floor]) / 2;
   def secs: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601;
@@ -42,4 +42,5 @@ find "$root" -name '*.jsonl' -mtime "-$days" -exec jq -Rrc '
   | (["where", "model", "effort", "runs", "median_out", "median_$", "total_$", "median_min"],
      (.[] | [.where, .model, .effort, .n, .out, .mark + (.med | r2 | tostring), .mark + (.total | r2 | tostring),
              (if .where == "main" then "-" else (.min | r2) end)])) | @tsv
-' | if command -v column >/dev/null 2>&1; then column -t; else cat; fi
+') || exit 1
+printf '%s\n' "$table" | if command -v column >/dev/null 2>&1; then column -t; else cat; fi

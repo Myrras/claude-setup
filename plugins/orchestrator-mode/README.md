@@ -14,7 +14,7 @@ Needs Claude Code 2.1.292 or later (older versions can't pass `effort`, so every
 ## What it does
 
 - Injects `ORCHESTRATOR.md` at session start: when to delegate, how to slice, how to size model and effort, and to check once instead of twice.
-- Refuses a built-in agent (`general-purpose`, `claude`, `Explore`, `Plan`) that is started without `model` and `effort`, because it can silently inherit the main session's. Other agent types pass, and so does a fork. Without `jq` nothing is refused.
+- Refuses a built-in agent (`general-purpose`, `claude`, `Explore`, `Plan`) that is started without `model` and `effort`, because it can silently inherit the main session's. Other agent types pass, and so does a fork. Your own agent file with one of those names is refused too. Without `jq` nothing is refused, and a warning shows at session start.
 
 Everything else is instruction, not enforcement. To turn it off, disable the plugin.
 
