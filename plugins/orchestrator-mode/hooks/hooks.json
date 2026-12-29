@@ -2,7 +2,8 @@
   "hooks": {
     "SessionStart": [
       { "matcher": "startup|resume|clear|compact",
-        "hooks": [{ "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/ORCHESTRATOR.md\"; command -v jq >/dev/null 2>&1 || echo 'Warning, tell the user: jq is not installed, so subagents without model and effort are not refused.'", "timeout": 5 }] }
+        "hooks": [{ "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/ORCHESTRATOR.md\"", "timeout": 5 },
+                  { "type": "command", "command": "command -v jq >/dev/null 2>&1 || echo '{\"systemMessage\":\"orchestrator-mode: jq is not installed, so subagents without model and effort are not refused.\"}'", "timeout": 5 }] }
     ],
     "PreToolUse": [
       { "matcher": "Agent|Task",

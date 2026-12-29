@@ -19,4 +19,7 @@ check "fork passes" "" '{"subagent_type":"fork"}'
 check "plugin agent passes" "" '{"subagent_type":"orchestrator-mode:worker"}'
 check "garbage passes" "" 'garbage'
 
+warn=$(jq -r '.hooks.SessionStart[0].hooks[1].command' "$(dirname "$hook")/hooks.json")
+if [ -z "$(sh -c "$warn")" ] && PATH=/nonexistent /bin/sh -c "$warn" | jq -e .systemMessage >/dev/null; then echo "ok   warns only without jq"; else echo "FAIL warns only without jq"; fail=1; fi
+
 exit $fail

@@ -1,6 +1,6 @@
 #!/bin/sh
 # PreToolUse (Agent|Task): refuse a built-in agent without model and effort; it can silently inherit the main session's.
-# Other agent types pass: they set their own defaults. A fork always runs on the parent's model. Fails open without jq.
+# Other agent types pass: their own file can set defaults. A fork always runs on the parent's model. Fails open without jq.
 jq -c '
   ((.tool_input.subagent_type // "") | if . == "" then "general-purpose" else . end) as $type
   | select($type | IN("general-purpose", "claude", "Explore", "Plan"))

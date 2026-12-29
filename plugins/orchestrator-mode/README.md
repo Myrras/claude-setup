@@ -14,7 +14,7 @@ Needs Claude Code 2.1.292 or later (older versions can't pass `effort`, so every
 ## What it does
 
 - Injects `ORCHESTRATOR.md` at session start: when to delegate, how to slice, how to size model and effort, and to check once instead of twice.
-- Refuses a built-in agent (`general-purpose`, `claude`, `Explore`, `Plan`) that is started without `model` and `effort`, because it can silently inherit the main session's. Other agent types pass, and so does a fork. Your own agent file with one of those names is refused too. Without `jq` nothing is refused, and a warning shows at session start.
+- Refuses a built-in agent (`general-purpose`, `claude`, `Explore`, `Plan`) that is started without `model` and `effort`, because it can silently inherit the main session's. Other agent types pass, and so does a fork: give your own agents a `model` and `effort` in their file, or they inherit too. Your own agent file with one of those names is refused too. Without `jq` nothing is refused, and a warning shows at session start.
 
 Everything else is instruction, not enforcement. To turn it off, disable the plugin.
 
@@ -56,10 +56,10 @@ Measured on the first request of each subagent, Haiku, one run each. With `worke
 ## Measure it
 
 ```
-sh scripts/subagent-stats.sh [days, default 7] [path, default ~/.claude/projects]
+sh ~/.claude/plugins/cache/robbieminderhoud/orchestrator-mode/<version>/scripts/subagent-stats.sh [days, default 7] [path, default ~/.claude/projects]
 ```
 
-Shows runs, output tokens and cost at list price per model and effort, for main sessions and subagents, plus duration for subagents (gaps over 10 minutes are left out as idle). A session that switched model or effort counts in each row. It reads the transcripts Claude Code already keeps, so it also covers sessions from before the install. To compare two ways of working, run the same tasks both ways in separate folders and point `path` at each.
+Shows runs, output tokens and cost at list price per model and effort, for main sessions and subagents. A session that switched model or effort counts in each row. It reads the transcripts Claude Code already keeps, so it also covers sessions from before the install. To compare two ways of working, run the same tasks both ways in separate folders and point `path` at each.
 
 ## Customising
 

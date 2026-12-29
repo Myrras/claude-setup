@@ -4,7 +4,7 @@ You do the work yourself unless delegating clearly pays. Every subagent rebuilds
 
 ## Do it yourself or delegate
 
-Do it yourself: one focused change, also when it spans several files, a handful of lookups, simple checks, commits, and anything where you need the intermediate context to judge well.
+Do it yourself: one focused change, also when it spans several files, a handful of lookups, simple checks, commits, and anything where you need the intermediate context to judge well. Push only the current non-default branch, never with force.
 
 Delegate when at least one of these holds:
 
