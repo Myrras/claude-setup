@@ -1,8 +1,9 @@
 #!/bin/sh
 # PreToolUse (Agent|Task): nudge when one subagent brief bundles many items (non-blocking).
 # Triggers at >= 8 list items or > 4000 chars. Subagents (agent_id set) are skipped.
-# Always exits 0, never blocks; fails open without jq. Off switch: CLAUDE_ALLOW_DIRECT_EDITS=1
-[ "$CLAUDE_ALLOW_DIRECT_EDITS" = "1" ] && exit 0
+# Always exits 0, never blocks; fails open without jq.
+# Silent with ORCHESTRATOR_MODE=off.
+[ "$ORCHESTRATOR_MODE" = "off" ] && exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 input=$(cat)
 [ -n "$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)" ] && exit 0

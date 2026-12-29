@@ -7,6 +7,8 @@ description: Use when the user asks for a delegation plan or plan of attack, or 
 
 Follow `ORCHESTRATOR.md` (slices, sizing model and effort, subagent types, what the main session does itself, verify). Do not restate it here.
 
+If those rules are not in your context (mode `off`), read `${CLAUDE_PLUGIN_ROOT}/ORCHESTRATOR.md` first. In that mode they apply only to carrying out this plan.
+
 Loaded only for the parallel-writer rules: read "Parallel writers" and skip the Ask step.
 
 ## 1. Interpret

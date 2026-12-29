@@ -9,6 +9,21 @@ claude plugin marketplace add RobbieMinderhoud/claude-setup
 claude plugin install orchestrator-mode@robbieminderhoud
 ```
 
+## Modes
+
+Set with the `ORCHESTRATOR_MODE` environment variable.
+
+| Mode | Instructions and reminders | Edits blocked |
+|---|---|---|
+| `off` | no; the delegation-plan skill and the agents still work | no |
+| `on` (default, also when unset, empty or unknown) | yes | no |
+| `enforce` | yes | yes, bigger edits in the main session |
+
+- One session: `ORCHESTRATOR_MODE=enforce claude`
+- Permanently: `"env": { "ORCHESTRATOR_MODE": "enforce" }` in `~/.claude/settings.json` or a project's `.claude/settings.json`
+
+Upgrading: since 0.8.0 edits are no longer blocked by default. Set `enforce` to keep the old behaviour; `CLAUDE_ALLOW_DIRECT_EDITS` is gone.
+
 ## Example
 
 A typical feature, anonymised from real sessions. The session states the goal, cuts it into vertical slices, and runs each slice in its own git worktree. A subagent merges the branches. The export exposes invoice data, so a read-only reviewer checks the result too:
@@ -83,7 +98,7 @@ On a big brief, the split reminder nudges the session before it spawns one large
     be split.
 ```
 
-A small edit (Edit, up to 10 lines) goes straight through. When the main session tries a bigger change, the hook stops it and it delegates:
+A small edit (Edit, up to 10 lines) goes straight through. In `enforce` mode, when the main session tries a bigger change, the hook stops it and it delegates:
 
 ```
 ● Write  src/config.ts
@@ -128,18 +143,15 @@ Measured on the first request of each subagent, Haiku, one run each. With `worke
 
 ## Enforced vs. instructed
 
-- Enforced: a PreToolUse hook blocks Write, MultiEdit, NotebookEdit and bigger edits in the main session. An Edit passes without `replace_all` and with `old_string` and `new_string` of at most 10 lines each. The one-file rule is not enforced. Memory, plan and scratchpad paths pass on macOS/Linux and Windows. Subagents pass (`agent_id` is set).
+- Enforced, in `enforce` mode only: a PreToolUse hook blocks Write, MultiEdit, NotebookEdit and bigger edits in the main session. An Edit passes without `replace_all` and with `old_string` and `new_string` of at most 10 lines each. The one-file rule is not enforced. Memory, plan and scratchpad paths pass on macOS/Linux and Windows. Subagents pass (`agent_id` is set).
 - Reminded: a PostToolUse hook on Bash and MCP tools counts calls per turn in the main session and, at 8 (then every 8), adds a non-blocking reminder to delegate the rest if much is left. Resets on each user prompt and when the turn ends. Subagents are not counted. Tune with `ORCHESTRATOR_DELEGATE_AFTER`.
 - Reminded: a PreToolUse hook on Agent and Task in the main session adds a non-blocking nudge when a brief has 8 or more list items or over 4000 characters. It tells the model to split the work into vertical slices, one worktree per writer.
-- Instructed only: Bash and MCP writes, delegating long investigations, the one-file limit, the workflow (interpret, slice, size, spawn, verify), and dispatching parallel tasks to background subagents. `ORCHESTRATOR.md` is injected at session start and tells the model to do this.
+- Instructed only: the small-edit limit in `on` mode, Bash and MCP writes, delegating long investigations, the one-file limit, the workflow (interpret, slice, size, spawn, verify), and dispatching parallel tasks to background subagents. `ORCHESTRATOR.md` is injected at session start (not in `off` mode) and tells the model to do this.
+- In `off` mode there are no reminders either.
 
 ## Requirements
 
-`jq` on PATH. Without it the hook fails closed and blocks all edits, subagents included. The plugin warns at session start and in the deny reason when jq is missing.
-
-## Off switch
-
-Start Claude with `CLAUDE_ALLOW_DIRECT_EDITS=1`.
+`jq` on PATH. Without it the reminders stay silent. In `enforce` mode the hook also fails closed and blocks all edits, subagents included; the plugin then warns at session start and in the deny reason.
 
 ## Customising
 
@@ -149,6 +161,8 @@ Your own CLAUDE.md can override format details, such as the reporting line.
 
 ```
 sh tests/hook.test.sh
+sh tests/check-jq.test.sh
+sh tests/session-start.test.sh
 sh tests/delegate-reminder.test.sh
 sh tests/split-reminder.test.sh
 ```

@@ -2,6 +2,8 @@
 # PostToolUse: after N Bash/MCP calls in one main-session turn, remind to delegate (non-blocking).
 # UserPromptSubmit/Stop reset the counter. Subagents (agent_id set) are not counted.
 # Always exits 0, never blocks; fails open without jq. N via ORCHESTRATOR_DELEGATE_AFTER (default 8).
+# Silent with ORCHESTRATOR_MODE=off.
+[ "$ORCHESTRATOR_MODE" = "off" ] && exit 0
 input=$(cat)
 field() { printf '%s' "$input" | jq -r "$1" 2>/dev/null; }
 sid=$(field '.session_id // empty' | tr -cd 'A-Za-z0-9_-')

@@ -3,7 +3,7 @@ hook="$(cd "$(dirname "$0")" && pwd)/../hooks/delegate-reminder.sh"
 export ORCHESTRATOR_STATE_DIR=$(mktemp -d)
 trap 'rm -rf "$ORCHESTRATOR_STATE_DIR"' EXIT
 fail=0
-unset ORCHESTRATOR_DELEGATE_AFTER
+unset ORCHESTRATOR_DELEGATE_AFTER ORCHESTRATOR_MODE
 
 run() { printf '%s' "$1" | sh "$hook"; }
 ev() { # event, session, [extra json fields]
@@ -56,6 +56,10 @@ export ORCHESTRATOR_DELEGATE_AFTER=2
 check "override call 1 silent" none "$(bash_call o1)"
 check "override call 2 reminds" remind "$(bash_call o1)"
 unset ORCHESTRATOR_DELEGATE_AFTER
+
+export ORCHESTRATOR_MODE=off ORCHESTRATOR_DELEGATE_AFTER=1
+check "off mode silent" none "$(bash_call off1)"
+unset ORCHESTRATOR_MODE ORCHESTRATOR_DELEGATE_AFTER
 
 check "garbage input silent" none 'garbage'
 check "empty input silent" none ''

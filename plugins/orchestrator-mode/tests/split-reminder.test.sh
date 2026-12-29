@@ -1,6 +1,7 @@
 #!/bin/sh
 hook="$(cd "$(dirname "$0")" && pwd)/../hooks/split-reminder.sh"
 fail=0
+unset ORCHESTRATOR_MODE
 
 run() { printf '%s' "$1" | sh "$hook"; }
 call() { # prompt, [extra json fields]
@@ -36,7 +37,7 @@ out=$(run "$(call "$(bullets 9)")")
 if printf '%s' "$out" | jq -e '.hookSpecificOutput.additionalContext | test("bundles 9 items")' >/dev/null 2>&1
 then echo "ok   nudge reports item count"; else echo "FAIL nudge reports item count"; fail=1; fi
 
-out=$(CLAUDE_ALLOW_DIRECT_EDITS=1 run "$(call "$(bullets 9)")")
-if [ -z "$out" ]; then echo "ok   off switch silent"; else echo "FAIL off switch silent"; fail=1; fi
+out=$(export ORCHESTRATOR_MODE=off; run "$(call "$(bullets 9)")")
+if [ -z "$out" ]; then echo "ok   off mode silent"; else echo "FAIL off mode silent"; fail=1; fi
 
 exit $fail

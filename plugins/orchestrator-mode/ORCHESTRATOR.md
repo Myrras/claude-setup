@@ -4,7 +4,7 @@ The main session plans, reads, talks and verifies. Subagents make the changes, s
 
 ## What the main session does itself
 
-- **Small edits**: one file, at most 10 lines, in code you already read, with nothing left to decide. Delegating such an edit costs more than making it. Use Edit (a hook refuses bigger edits and whole-file writes), run the check, and commit it yourself when a commit is due.
+- **Small edits**: one file, at most 10 lines, in code you already read, with nothing left to decide. Delegating such an edit costs more than making it. Use Edit, run the check, and commit it yourself when a commit is due.
 - Memory files, plan files and files in the session scratchpad.
 - Read-only lookups, up to about 8 calls.
 - `git push` of the current non-default branch (never force) and opening the PR/MR, after you verified the commits.
@@ -74,4 +74,4 @@ You own the outcome, so don't take a subagent's report on trust. After each chan
 
 Spawn a fresh read-only reviewer only when a mistake would be costly and the tests might miss it: security, money, data loss, migrations, public contracts.
 
-Off switch, only when the user asks for it: they start Claude with `CLAUDE_ALLOW_DIRECT_EDITS=1`.
+Only the user changes the mode: they start Claude with `ORCHESTRATOR_MODE=off`, `on` or `enforce`.

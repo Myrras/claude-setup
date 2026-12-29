@@ -1,6 +1,7 @@
 #!/bin/sh
 hook="$(cd "$(dirname "$0")" && pwd)/../hooks/block-main-edits.sh"
 fail=0
+export ORCHESTRATOR_MODE=enforce
 
 check() { # name, expect(deny|none), input, [env]
   out=$(printf '%s' "$3" | env $4 sh "$hook"); rc=$?
@@ -17,7 +18,10 @@ check "main edit denied" deny '{"tool_name":"Edit","tool_input":{"file_path":"/r
 check "subagent passes" none '{"agent_id":"abc","tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}'
 check "notebook denied" deny '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":"/repo/a.ipynb"}}'
 check "garbage fails closed" deny 'garbage'
-check "off switch passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' CLAUDE_ALLOW_DIRECT_EDITS=1
+check "unset mode passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' "-u ORCHESTRATOR_MODE"
+check "on mode passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' ORCHESTRATOR_MODE=on
+check "off mode passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' ORCHESTRATOR_MODE=off
+check "unknown mode passes" none '{"tool_name":"Edit","tool_input":{"file_path":"/repo/src/a.php"}}' ORCHESTRATOR_MODE=bogus
 
 lines() { awk -v n="$1" 'BEGIN { for (i = 1; i <= n; i++) printf "%sx", (i > 1 ? "\\n" : "") }'; } # n lines, JSON-escaped
 edit() { # old, new, [extra tool_input fields]
@@ -51,5 +55,8 @@ src=$(command -v cat); cp "$src" "$nojq/"
 [ -f "$(dirname "$src")/msys-2.0.dll" ] && cp "$(dirname "$src")/msys-2.0.dll" "$nojq/"
 out=$(printf '{}' | PATH="$nojq" "$sh_bin" "$hook"); rc=$?
 if printf '%s' "$out" | grep -q '"permissionDecision":"deny".*jq is not installed' && [ $rc -eq 0 ]; then echo "ok   missing jq denies with jq reason"; else echo "FAIL missing jq denies with jq reason"; fail=1; fi
+
+out=$(printf '{}' | PATH="$nojq" ORCHESTRATOR_MODE=on "$sh_bin" "$hook"); rc=$?
+if [ -z "$out" ] && [ $rc -eq 0 ]; then echo "ok   missing jq passes in mode on"; else echo "FAIL missing jq passes in mode on"; fail=1; fi
 
 exit $fail
