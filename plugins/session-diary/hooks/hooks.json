@@ -1,0 +1,9 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|resume|clear",
+        "hooks": [{ "type": "command", "command": "if command -v python3 >/dev/null 2>&1; then python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/diary.py\" notice; else echo '{\"systemMessage\":\"session-diary: python3 is not installed, so no diary is written.\"}'; fi", "timeout": 10 },
+                  { "type": "command", "command": "command -v python3 >/dev/null 2>&1 && python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/diary.py\"", "async": true }] }
+    ]
+  }
+}
