@@ -5,7 +5,6 @@ Claude Code plugin marketplace.
 ```
 claude plugin marketplace add RobbieMinderhoud/claude-setup
 claude plugin install orchestrator-mode@robbieminderhoud
-claude plugin install tldr-checklist@robbieminderhoud
 ```
 
 Existing installs: run `claude plugin marketplace update robbieminderhoud`, nothing else. The old URL RobbieMinderhoud/claude-orchestrator-mode keeps working via GitHub's redirect.
@@ -13,4 +12,3 @@ Existing installs: run `claude plugin marketplace update robbieminderhoud`, noth
 ## Plugins
 
 - [orchestrator-mode](plugins/orchestrator-mode/): Delegates only when it pays, and sizes model and effort for every subagent.
-- [tldr-checklist](plugins/tldr-checklist/): Teaches a TL;DR / → You reply format; side pane with the latest TL;DR, goal, next step, blockers and a persistent → You checklist
