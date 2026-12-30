@@ -2,6 +2,5 @@
   "name": "robbieminderhoud",
   "description": "Personal Claude Code plugins by RobbieMinderhoud.",
   "owner": { "name": "RobbieMinderhoud" },
-  "plugins": [{ "name": "orchestrator-mode", "source": "./plugins/orchestrator-mode", "description": "Delegates only when it pays, and sizes model and effort for every subagent." },
-    { "name": "session-diary", "source": "./plugins/session-diary", "description": "Keeps a private diary of your Claude Code sessions, one page per day, and suggests better instructions once a week." }]
+  "plugins": [{ "name": "orchestrator-mode", "source": "./plugins/orchestrator-mode", "description": "Delegates only when it pays, and sizes model and effort for every subagent." }]
 }

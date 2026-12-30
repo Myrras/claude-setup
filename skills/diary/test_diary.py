@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
-"""Run: python3 plugins/session-diary/tests/test_diary.py"""
+#!/usr/bin/python3
+"""Run: python3 test_diary.py"""
 import datetime, json, os, sys, tempfile
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts"))
 import diary
 
 D = datetime.date
@@ -11,7 +10,7 @@ TODAY = D(2026, 12, 30)
 # Which days are due
 assert diary.missing_days(TODAY, [D(2026, 12, 29)]) == []
 assert diary.missing_days(TODAY, [D(2026, 12, 24)]) == [D(2026, 12, d) for d in (25, 26, 27, 28, 29)]
-assert len(diary.missing_days(TODAY, [])) == 7 and len(diary.missing_days(TODAY, [D(2026, 1, 1)])) == 30
+assert len(diary.missing_days(TODAY, [])) == 30 and len(diary.missing_days(TODAY, [D(2026, 1, 1)])) == 30
 
 # Project names
 for path in ("/x/Shop", "/x/shop/.claude/worktrees/a", "/x/shop/.worktrees/a"):
@@ -60,64 +59,52 @@ assert list(got) == [DAY]
 assert "[...]" in diary.shorten("x" * 7000) and diary.shorten("a<system-reminder>b</system-reminder>") == "a"
 assert diary.SECRET.sub("", "ghp_" + "a" * 36) == ""
 
+# A failing run keeps the day for the next hour, and warns at the third time in a row
 with tempfile.TemporaryDirectory() as root:
-    diary.DIARY = root + "/diary"
-    today = datetime.date.today()
-    yesterday = today - datetime.timedelta(days=1)
-    asked = []
+    diary.DIARY, warned = root, []
+    yesterday = datetime.date.today() - datetime.timedelta(days=1)
     diary.collect = lambda days: {yesterday: {"f": ("shop", [("User", "hi")])}}
+    diary.notify = warned.append
 
     def broken(*_):
         raise RuntimeError("login ended")
 
-    def works(model, *_):
-        asked.append(model)
-        return "## shop\n- **Done:** x" if model == "sonnet" else "## Suggestions\n- [ ] **y**"
-
-    def next_hour():
-        if os.path.exists(diary.DIARY + "/.checked"):
-            os.remove(diary.DIARY + "/.checked")
-        diary.main()
-
-    # The first message says what will happen, once
-    diary.prepare()
-    assert "starting with the last 7 days" in diary.notice(today) and diary.notice(today) is None
-
-    # A failing run keeps the day for the next hour, and warns from the third time in a row
-    diary.ask = broken
-    tomorrow = today + datetime.timedelta(days=1)
-    next_hour(), next_hour()
-    assert "failed" not in diary.notice(tomorrow)
-    next_hour()
-    assert diary.pages() == [] and "failed 3 times" in diary.notice(tomorrow + datetime.timedelta(days=1))
-
-    # Within the hour, or while another session is writing, nothing runs
+    works, diary.ask, diary.log = (lambda *_: "## shop\n- **Done:** x"), broken, lambda _: None
+    for n in range(4):
+        try:
+            diary.main()
+            assert False, "should have stopped"
+        except SystemExit:
+            pass
+    assert diary.pages() == [] and len(warned) == 1
     diary.ask = works
     diary.main()
-    open(diary.DIARY + "/.lock", "w").close()
-    next_hour()
-    assert asked == [] and diary.pages() == []
+    assert diary.pages() == [yesterday] and not os.path.exists(root + "/.failures")
+    assert "## [[shop]]" in diary.read("%s/%s.md" % (root, yesterday))
 
-    # A lock of a killed run does not block for ever
-    os.utime(diary.DIARY + "/.lock", (0, 0))
-    next_hour()
-    assert diary.pages() == [yesterday] and "## [[shop]]" in diary.read("%s/%s.md" % (diary.DIARY, yesterday))
-    assert not os.path.exists(diary.DIARY + "/.failures") and not os.path.exists(diary.DIARY + "/.lock")
+# An old month becomes one page, and its days move to the archive
+with tempfile.TemporaryDirectory() as root:
+    diary.DIARY = root
+    os.mkdir(root + "/archive")
+    for day in ("2026-11-02", "2026-11-30", "2026-12-01"):
+        diary.write("%s/%s.md" % (root, day), "page " + day)
+    diary.ask = broken
+    diary.write_months(D(2027, 1, 4))  # 30 November is still in reach of a review
+    try:
+        diary.write_months(D(2027, 1, 5))
+        assert False, "should have failed"
+    except RuntimeError:
+        assert len(diary.pages()) == 3  # nothing is archived without a month page
+    diary.ask = lambda model, prompt, text: "## shop\n" + text
+    diary.write_months(D(2027, 1, 5))
+    assert diary.pages() == [D(2026, 12, 1)] and sorted(os.listdir(root + "/archive")) == ["2026-11-02.md", "2026-11-30.md"]
+    assert diary.read(root + "/2026-11.md") == "# November 2026\n\n## [[shop]]\npage 2026-11-02\n\npage 2026-11-30\n"
 
-    # The review of last week is written once, and announced until its suggestions are marked
-    monday = today - datetime.timedelta(days=today.weekday() + 7)
-    diary.write("%s/%s.md" % (diary.DIARY, monday), "# x\n")
-    next_hour(), next_hour()
-    assert asked.count("opus") == 1
-    review = diary.glob.glob(diary.DIARY + "/reviews/*.md")[0]
-    later = [today + datetime.timedelta(days=n) for n in (5, 6)]
-    assert "suggestions waiting" in diary.notice(later[0])
-    diary.write(review, diary.read(review).replace("- [ ]", "- [x]"))
-    assert diary.notice(later[1]) is None
-
-    # Imported instruction files are part of the review
-    diary.CONFIG = root
-    diary.write(root + "/CLAUDE.md", "a\n@extra.md\nmail me@example.com\n")
-    diary.write(root + "/extra.md", "b")
-    assert [text for _, text in diary.instructions()] == ["a\n@extra.md\nmail me@example.com\n", "b"]
+# Imported instruction files are part of the review
+with tempfile.TemporaryDirectory() as root:
+    diary.HOME = root
+    os.mkdir(root + "/.claude")
+    diary.write(root + "/.claude/CLAUDE.md", "a\n@extra.md\nmail me@example.com\n")
+    diary.write(root + "/.claude/extra.md", "b")
+    assert diary.instructions() == [("~/.claude/CLAUDE.md", "a\n@extra.md\nmail me@example.com\n"), ("~/.claude/extra.md", "b")]
 print("ok")

@@ -1,8 +1,0 @@
-{
-  "name": "session-diary",
-  "version": "0.1.0",
-  "description": "Keeps a private diary of your Claude Code sessions, one page per day, and suggests better instructions once a week.",
-  "author": { "name": "RobbieMinderhoud" },
-  "repository": "https://github.com/RobbieMinderhoud/claude-setup",
-  "license": "MIT"
-}
